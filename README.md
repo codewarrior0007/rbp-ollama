@@ -4,10 +4,14 @@ Runs the Arcanum-Sec/redbluepurpleAI bots locally on Ollama with Qwen, with no O
 
 ## Credit
 
-The prompt bots this project builds are from [Arcanum-Sec/redbluepurpleAI](https://github.com/Arcanum-Sec/redbluepurpleAI).
-This repo does not include copies of those prompt files — it clones the original repo
-at setup time and converts its prompts into local Ollama models. All credit for the
-bot designs goes to Arcanum-Sec; this repo only implements running them on Ollama/Qwen.
+- Prompt bots: [Arcanum-Sec/redbluepurpleAI](https://github.com/Arcanum-Sec/redbluepurpleAI)
+- ai_subdomain and endpoint_agent (patched here for Ollama): originally by
+  [xssdoctor](https://github.com/xssdoctor/ai_subdomain) /
+  [xssdoctor/endpoint_agent](https://github.com/xssdoctor/endpoint_agent)
+
+This repo does not include copies of the prompt files — it clones the original repo
+at setup time. It does include modified copies of the two Python tools above, with
+bug fixes and an Ollama/CrewAI-LLM backend swapped in for the OpenAI API calls.
 
 ## Setup
 
