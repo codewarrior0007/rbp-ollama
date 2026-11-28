@@ -2,53 +2,66 @@
 
 Runs the Arcanum-Sec/redbluepurpleAI bots locally on Ollama with Qwen, with no OpenAI key needed.
 
-## 1. Pull the model
+## Credit
 
-```bash
-ollama pull qwen3:8b          # or qwen3:14b / qwen2.5:7b-instruct for weaker or stronger hardware
-```
+The prompt bots this project builds are from [Arcanum-Sec/redbluepurpleAI](https://github.com/Arcanum-Sec/redbluepurpleAI).
+This repo does not include copies of those prompt files — it clones the original repo
+at setup time and converts its prompts into local Ollama models. All credit for the
+bot designs goes to Arcanum-Sec; this repo only implements running them on Ollama/Qwen.
 
-## 2. Prompt bots (25 of them) → local Ollama models
+## Setup
 
-```bash
-git clone https://github.com/Arcanum-Sec/redbluepurpleAI.git
-python3 build_ollama_bots.py ./redbluepurpleAI            # --base qwen3:14b to change model
-ollama list | grep rbp-
-ollama run rbp-blue-splunk-bot
-```
+1. **Pull a model** (pick one that fits your hardware):
+   ```bash
+   ollama pull qwen3:8b       # default, needs decent CPU/GPU
+   ollama pull qwen2.5:7b     # good general fallback
+   ollama pull llama3.2:3b    # smaller/slower hardware
+   ```
 
-**Slow or old hardware?** Build a lite set alongside (names end in `-lite`):
+2. **Clone this repo and the original prompt repo side by side:**
+   ```bash
+   git clone https://github.com/codewarrior0007/rbp-ollama.git
+   cd rbp-ollama
+   git clone https://github.com/Arcanum-Sec/redbluepurpleAI.git
+   ```
 
-```bash
-python3 build_ollama_bots.py ./redbluepurpleAI --lite --base qwen2.5:1.5b
-ollama run rbp-blue-splunk-bot-lite
-```
+3. **Build the Ollama models from the prompts** (25 of them):
+   ```bash
+   python3 build_ollama_bots.py ./redbluepurpleAI            # --base qwen3:14b to change model
+   ollama list | grep rbp-
+   ollama run rbp-blue-splunk-bot
+   ```
 
-`--lite` removes filler from each prompt (the motivational paragraph, "Related Research Terms"
-lists, "Ph.D. thesis depth"), asks for short answers, caps answers at 400 tokens
-(`--predict` to change), and sizes the memory window per bot.
+   On slower/older hardware, use `--lite` to trim filler from the prompts, cap answer
+   length, and shrink each bot's context window:
+   ```bash
+   python3 build_ollama_bots.py ./redbluepurpleAI --lite --base qwen2.5:1.5b
+   ollama run rbp-blue-splunk-bot-lite
+   ```
 
-Each prompt becomes a Modelfile (`FROM qwen3:8b`, `num_ctx 8192`, the prompt as `SYSTEM`).
-Use `--dry-run` to write the Modelfiles into ./modelfiles without creating models.
-They also show up in Open WebUI automatically if you use it.
+   `--lite` removes filler from each prompt (the motivational paragraph, "Related Research
+   Terms" lists, "Ph.D. thesis depth"), asks for short answers, caps answers at 400 tokens
+   (`--predict` to change), and sizes the memory window per bot.
 
-## 3. ai_subdomain (OpenAI SDK → Ollama's OpenAI-compatible API)
+   Each prompt becomes a Modelfile (`FROM qwen3:8b`, `num_ctx 8192`, the prompt as `SYSTEM`).
+   Use `--dry-run` to write the Modelfiles into `./modelfiles` without creating models.
+   They also show up in Open WebUI automatically if you use it.
 
-```bash
-pip install openai
-python3 ai_subdomain/wordlist.py -i subs.txt --httpx $(which httpx) -n 3
-# optional: -m qwen3:14b   --base-url http://otherhost:11434/v1
-```
+4. **ai_subdomain** (OpenAI SDK → Ollama's OpenAI-compatible API):
+   ```bash
+   pip install openai
+   python3 ai_subdomain/wordlist.py -i subs.txt --httpx $(which httpx) -n 3
+   # optional: -m qwen3:14b   --base-url http://otherhost:11434/v1
+   ```
 
-## 4. endpoint_agent (CrewAI → Ollama)
-
-```bash
-cd endpoint_agent
-pip install -r requirements.txt
-cp .env.example .env          # set OLLAMA_MODEL / OLLAMA_BASE_URL if needed
-python3 main.py endpoints_in.txt
-# writes techstack.txt and endpoints.txt
-```
+5. **endpoint_agent** (CrewAI → Ollama):
+   ```bash
+   cd endpoint_agent
+   pip install -r requirements.txt
+   cp .env.example .env          # set OLLAMA_MODEL / OLLAMA_BASE_URL if needed
+   python3 main.py endpoints_in.txt
+   # writes techstack.txt and endpoints.txt
+   ```
 
 ## What changed vs upstream
 
@@ -63,11 +76,3 @@ python3 main.py endpoints_in.txt
   - Fixed: the endpoint-generation agent was never actually run.
 
 Tested with CrewAI 1.15 against a mock OpenAI-compatible endpoint. Output quality depends on the model size you run.
-
-
-## Credit
-
-The prompt bots this project builds are from [Arcanum-Sec/redbluepurpleAI](https://github.com/Arcanum-Sec/redbluepurpleAI).
-This repo does not include copies of those prompt files — it clones the original repo
-at setup time and converts its prompts into local Ollama models. All credit for the
-bot designs goes to Arcanum-Sec; this repo only implements running them on Ollama/Qwen.
