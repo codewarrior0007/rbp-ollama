@@ -63,3 +63,11 @@ python3 main.py endpoints_in.txt
   - Fixed: the endpoint-generation agent was never actually run.
 
 Tested with CrewAI 1.15 against a mock OpenAI-compatible endpoint. Output quality depends on the model size you run.
+
+
+## Credit
+
+The prompt bots this project builds are from [Arcanum-Sec/redbluepurpleAI](https://github.com/Arcanum-Sec/redbluepurpleAI).
+This repo does not include copies of those prompt files — it clones the original repo
+at setup time and converts its prompts into local Ollama models. All credit for the
+bot designs goes to Arcanum-Sec; this repo only implements running them on Ollama/Qwen.
